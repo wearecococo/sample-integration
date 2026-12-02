@@ -1,0 +1,5 @@
+integration_timer "fetch_jobs" {
+  name     = "fetch_jobs"
+  schedule = { every = "5m" }
+  source   = file("lua/timers/fetch_jobs.lua")
+}

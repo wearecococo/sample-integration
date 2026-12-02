@@ -1,0 +1,36 @@
+integration_resource_requirement "db" {
+  id          = "db"
+  type        = "database/sql"
+  description = "SQL database the jobs are read from."
+}
+
+integration_document "this" {
+  integrationId = "com.wearecococo.sql-jobs"
+  version       = "0.1.0"
+  sdkVersion    = "2.0"
+  description   = "Fetch jobs from a SQL database."
+  timeoutMs     = 60000
+  resources     = [integration_resource_requirement.db]
+  policy = {
+    statements = [{
+      effect    = "ALLOW"
+      actions   = ["device:execute", "device:read"]
+      resources = ["*"]
+    }]
+  }
+  configurationSchema = {
+    type                 = "object"
+    additionalProperties = false
+    properties           = {}
+  }
+  actor = {
+    libraries = [integration_library.jobs]
+    actions   = [integration_action.fetch_jobs]
+    timers    = [integration_timer.fetch_jobs]
+  }
+}
+
+output "document" {
+  type  = "model<integration_document>"
+  value = integration_document.this
+}

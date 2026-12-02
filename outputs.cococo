@@ -1,0 +1,16 @@
+output "integration_id" {
+  type  = "identity<integration>"
+  value = integration.sql_jobs.id
+}
+output "definition_id" {
+  type  = "identity<integration_definition>"
+  value = integration_definition.v0_1_0.id
+}
+output "instance_id" {
+  type  = "identity<integration_instance>"
+  value = integration_instance.sql_jobs.id
+}
+output "service_account_id" {
+  type  = "identity<service_account>"
+  value = service_account.sql_jobs.id
+}

@@ -1,0 +1,60 @@
+history {
+  releases = ["0.1.0"]
+  default_baseline = "0.1.0"
+}
+
+# The calling stack owns the SQL device (and its credentials); the module only
+# binds it to the instance.
+input "device_id" {
+  type        = "identity<device>"
+  description = "SQL device the integration queries. It needs an outbound SQL protocol."
+}
+
+input "bot_email" {
+  type        = "string"
+  description = "Email for the service account the integration runs as."
+}
+
+input "instance_name" {
+  type        = "string"
+  description = "Name of the installed integration instance."
+  default     = "SQL Jobs"
+}
+
+service_account "sql_jobs" {
+  email = input.bot_email
+  name  = "SQL Jobs integration"
+}
+
+iam_policy "sql_jobs" {
+  name        = "SQL Jobs integration"
+  description = "Permissions for querying the bound SQL device."
+  document = {
+    version = "1"
+    statements = [{ effect = "ALLOW", actions = ["device:read", "device:execute"], resources = ["*"] }]
+  }
+}
+
+iam_policy_attachment "sql_jobs" {
+  userId   = service_account.sql_jobs.id
+  policyId = iam_policy.sql_jobs.id
+}
+
+integration "sql_jobs" {
+  integrationId      = "com.wearecococo.sql-jobs"
+  publishedVersionId = integration_definition.v0_1_0.id
+}
+
+module "v0_1_0" { source = "./releases/v0_1_0" }
+integration_definition "v0_1_0" {
+  history { release = "0.1.0" }
+  sourceXML = xmlencode(module.v0_1_0.document)
+}
+
+integration_instance "sql_jobs" {
+  name         = input.instance_name
+  definitionId = integration_definition.v0_1_0.id
+  botUserId    = service_account.sql_jobs.id
+  bindings     = "{\"db\":\"${input.device_id}\"}"
+  config       = jsonencode({})
+}

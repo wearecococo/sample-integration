@@ -1,0 +1,6 @@
+integration_action "fetch_jobs" {
+  name        = "fetch_jobs"
+  label       = "Fetch jobs"
+  description = "Query the bound SQL device for jobs now."
+  source      = file("lua/actions/fetch_jobs.lua")
+}

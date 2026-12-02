@@ -1,0 +1,5 @@
+integration_library "jobs" {
+  name        = "jobs"
+  source      = file("lua/libraries/jobs.lua")
+  source.test = file("tests/jobs.test.lua")
+}
